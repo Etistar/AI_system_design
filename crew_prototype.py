@@ -33,6 +33,7 @@ def _model_name() -> str:
 
 def build_crew(question: str) -> Crew:
     model = _model_name()
+    # Agent Retrieval
     retriever = Agent(
         role="Health retrieval analyst",
         goal=(
@@ -48,6 +49,8 @@ def build_crew(question: str) -> Crew:
         verbose=True,
         allow_delegation=False,
     )
+    
+    # Agent Reflection
     reflector = Agent(
         role="Reflection reviewer",
         goal=(
@@ -63,6 +66,7 @@ def build_crew(question: str) -> Crew:
         verbose=True,
         allow_delegation=False,
     )
+    # Agent Retrieval
     retrieve_task = Task(
         description=(
             "Question from the research analyst:\n"
@@ -76,6 +80,7 @@ def build_crew(question: str) -> Crew:
         expected_output="A sourced health research brief.",
         agent=retriever,
     )
+    # Agent Reflection
     reflect_task = Task(
         description=(
             "Review the brief from the retrieval analyst. Score each item 1 or 0:\n"
@@ -91,6 +96,7 @@ def build_crew(question: str) -> Crew:
         agent=reflector,
         context=[retrieve_task],
     )
+    # ---Coordination---
     return Crew(
         agents=[retriever, reflector],
         tasks=[retrieve_task, reflect_task],
@@ -98,7 +104,7 @@ def build_crew(question: str) -> Crew:
         verbose=True,
     )
 
-
+# --Orchestrateur--
 def run_research(question: str) -> dict:
     """Route emergencies away from the crew, otherwise run retrieval then reflection."""
     question = question.strip()
